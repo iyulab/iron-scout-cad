@@ -124,6 +124,11 @@ pub enum NotSearchedReason {
     BlockReferenceBudgetExhausted,
     /// The INSERT's grid has no cell, so it places its block nowhere.
     BlockReferenceEmptyGrid,
+    /// The INSERT's block is clipped to a boundary. What the block draws is
+    /// shown only inside it, and this crate does not cut the block's curves
+    /// at the boundary, so a point in the block's area could be answered with
+    /// something the drawing does not show.
+    BlockReferenceClipped,
     /// The file does not define the curve to measure: a SPLINE stored only
     /// by the points it passes through, or whose control points, knots and
     /// weights do not make a curve; a LEADER whose path is a spline through
@@ -864,6 +869,15 @@ impl Search<'_> {
             match entity {
                 // Each cell of a grid is a placement of the block, and its
                 // own insertion point an anchor.
+                Entity::Insert(insert) if crate::limits::clipped(insert) => {
+                    self.not_searched.push(NotSearched {
+                        id: common.id,
+                        entity_type: entity.type_name().to_string(),
+                        via: via.clone(),
+                        reason: NotSearchedReason::BlockReferenceClipped,
+                        space: space.clone(),
+                    });
+                }
                 Entity::Insert(insert) => {
                     let mut any = false;
                     for (column, row) in insert.cells() {

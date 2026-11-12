@@ -47,6 +47,14 @@ impl Expansion {
     }
 }
 
+/// Whether a block reference is drawn only inside a boundary: it carries a
+/// clip that is applied. The pieces of its block are not what the drawing
+/// shows, and this crate does not cut them at the boundary, so every walk
+/// that follows references counts such a reference instead of following it.
+pub(crate) fn clipped(insert: &uncad_model::model::InsertEntity) -> bool {
+    insert.clip.as_ref().is_some_and(|clip| clip.enabled)
+}
+
 /// Why a walk did not enter the block a reference draws.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum NotEntered {

@@ -279,6 +279,11 @@ impl<'a> Reach<'a> {
             not_measured.insert(e.type_name().to_string());
         }
         match e {
+            // A block clipped to a boundary is not followed: its pieces would be the
+            // whole block's. The reference's own insertion point is measured.
+            Entity::Insert(insert) if crate::limits::clipped(insert) => {
+                not_measured.insert("INSERT_CLIPPED".to_string());
+            }
             // Each cell of a grid is a placement of the block, and its own
             // insertion point is measured.
             Entity::Insert(insert) => {

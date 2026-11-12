@@ -544,7 +544,7 @@ impl<'a> Collector<'a> {
         // would be the whole block's, so a closed outline could be told that the
         // drawing does not show. The reference is counted, not guessed at. A
         // clip that is switched off leaves the block whole.
-        if insert.clip.as_ref().is_some_and(|clip| clip.enabled) {
+        if crate::limits::clipped(insert) {
             self.skip("INSERT_CLIPPED");
             return;
         }

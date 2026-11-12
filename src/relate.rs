@@ -633,6 +633,10 @@ impl Collect<'_> {
         match entity {
             // Each cell of a grid is a placement of the block; the reference
             // is noted once however many cells it has.
+            Entity::Insert(insert) if crate::limits::clipped(insert) => {
+                self.note_external(entity, &insert.block_name, via);
+                self.not_searched(entity, via, NotSearchedReason::BlockReferenceClipped);
+            }
             Entity::Insert(insert) => {
                 self.note_external(entity, &insert.block_name, via);
                 let mut any = false;

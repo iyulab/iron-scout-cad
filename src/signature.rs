@@ -630,6 +630,12 @@ impl Counter<'_> {
     }
 
     fn insert(&mut self, i: &InsertEntity, at: &Transform) {
+        // A block clipped to a boundary is counted, not entered: its pieces would be
+        // the whole block's.
+        if crate::limits::clipped(i) {
+            bump(&mut self.not_measured, "INSERT_CLIPPED");
+            return;
+        }
         let Some(name) = i.block_name.resolved() else {
             bump(&mut self.not_measured, "INSERT_UNRESOLVED");
             return;

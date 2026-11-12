@@ -10,13 +10,17 @@ bumps the minor version.
 ### Added
 
 - `NotSearchedReason::BlockReferenceEmptyGrid`: a block reference whose grid has no cell places its block nowhere.
+- `NotSearchedReason::BlockReferenceClipped`: a block reference clipped to a boundary is not searched (see the entry below).
 
-- `contours` does not follow a block reference that is clipped to a boundary (`InsertEntity::clip`, applied):
-  the clip cuts the block's curves at its boundary and the pieces read here would be the whole block's, so a
-  closed outline could be told that the drawing does not show. The reference is counted under `INSERT_CLIPPED`
-  in `not_read` -- once, whatever its grid -- and a clip that is switched off leaves the block whole and is read
-  as before. **The same drawing gives a different answer**: a drawing with a clipped block no longer has its
-  outlines. Needs the `uncad-model` release that adds `InsertEntity::clip`.
+- A block reference that is clipped to a boundary (`InsertEntity::clip`, applied) is no longer followed by any
+  answer that follows references: the clip cuts the block's curves at its boundary and the pieces read here would
+  be the whole block's, so a closed outline, an extent, a signature or a hit could be told that the drawing does
+  not show. `contours` counts the reference under `INSERT_CLIPPED` in `not_read`; the extent's `not_measured` and
+  the signature's `not_measured` count it under `INSERT_CLIPPED`; `hit_test` and `relate` name it in `not_searched`
+  (`BlockReferenceClipped`). Each names it once, whatever the reference's grid. A clip that is switched off leaves the
+  block whole and is read as before. **The same drawing gives a different answer**: a drawing with a clipped block
+  no longer has its outlines, extent or signature from that block. Needs the `uncad-model` release that adds
+  `InsertEntity::clip`.
 
 ### Changed
 
