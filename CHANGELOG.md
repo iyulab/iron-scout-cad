@@ -11,6 +11,13 @@ bumps the minor version.
 
 - `NotSearchedReason::BlockReferenceEmptyGrid`: a block reference whose grid has no cell places its block nowhere.
 
+- `contours` does not follow a block reference that is clipped to a boundary (`InsertEntity::clip`, applied):
+  the clip cuts the block's curves at its boundary and the pieces read here would be the whole block's, so a
+  closed outline could be told that the drawing does not show. The reference is counted under `INSERT_CLIPPED`
+  in `not_read` -- once, whatever its grid -- and a clip that is switched off leaves the block whole and is read
+  as before. **The same drawing gives a different answer**: a drawing with a clipped block no longer has its
+  outlines. Needs the `uncad-model` release that adds `InsertEntity::clip`.
+
 ### Changed
 
 - A block reference with a grid (a multiple insert, `InsertEntity::array`) is followed in every cell by each

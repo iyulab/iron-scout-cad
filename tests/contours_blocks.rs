@@ -436,6 +436,57 @@ fn cells_that_coincide_are_one_placement() {
     assert!(close(c.components[0].length_mm, 40.0));
 }
 
+fn with_clip(r: &Reference, enabled: bool) -> Value {
+    let mut v = r.json();
+    v["clip"] = json!({
+        "boundary": [{"x": 2.0, "y": 2.0}, {"x": 8.0, "y": 8.0}],
+        "extrusion": {"x": 0.0, "y": 0.0, "z": 1.0},
+        "origin": {"x": 0.0, "y": 0.0, "z": 0.0},
+        "enabled": enabled,
+        "inverse_insert_matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+        "clip_matrix": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+    });
+    v
+}
+
+/// A block clipped to a boundary is not what the drawing shows whole, so it is
+/// not followed -- a square clipped to a smaller one is not a loop of 40 --
+/// and it is counted once, with a grid or not. A clip that is switched off
+/// leaves the block whole, and the square is the loop it was.
+#[test]
+fn a_clipped_block_is_counted_not_read_and_a_clip_switched_off_is_no_clip() {
+    let r = reference(100, "CUT", "SQ", [0.0, 0.0]);
+    let db = drawing(vec![with_clip(&r, true)], vec![("SQ", square(1, "0"))]);
+    let c = contours(&db, JOIN_UM).unwrap();
+    assert_eq!(
+        c.not_read.get("INSERT_CLIPPED"),
+        Some(&1),
+        "{:?}",
+        c.not_read
+    );
+    assert_eq!(counts(&c), (0, 0, 0), "{:?}", c.components);
+
+    let mut gridded = with_clip(&r, true);
+    gridded["array"] = json!({
+        "columns": 3, "rows": 2, "column_spacing": 20.0, "row_spacing": 30.0,
+    });
+    let db = drawing(vec![gridded], vec![("SQ", square(1, "0"))]);
+    let c = contours(&db, JOIN_UM).unwrap();
+    assert_eq!(
+        c.not_read.get("INSERT_CLIPPED"),
+        Some(&1),
+        "{:?}",
+        c.not_read
+    );
+    assert_eq!(counts(&c), (0, 0, 0));
+
+    let db = drawing(vec![with_clip(&r, false)], vec![("SQ", square(1, "0"))]);
+    let c = contours(&db, JOIN_UM).unwrap();
+    assert_eq!(c.not_read.get("INSERT_CLIPPED"), None, "{:?}", c.not_read);
+    assert_eq!(counts(&c), (1, 0, 0), "{:?}", c.components);
+    assert!(close(c.components[0].length_mm, 40.0));
+}
+
 /// A reference that cannot be followed is counted once, not once per cell;
 /// and a grid with no cell is counted for what it is.
 #[test]

@@ -115,7 +115,8 @@ pub struct Contours {
     /// blocks; `INSERT_TILTED_PLANE`: placed on a plane tilted out of the
     /// world's; `INSERT_NON_UNIFORM_SCALE`: its placement scales the axes
     /// differently, which turns a circle into an ellipse; `INSERT_EMPTY_GRID`:
-    /// a grid with no cell),
+    /// a grid with no cell; `INSERT_CLIPPED`: its block is clipped to a
+    /// boundary, so the block's own pieces are not what the drawing shows),
     /// `INVISIBLE_IN_BLOCK` (an entity of a block that the file marks
     /// invisible), `ELLIPSE`, `SPLINE` and
     /// `POLYLINE_3D` (not straight or circular pieces in the plan),
@@ -539,6 +540,14 @@ impl<'a> Collector<'a> {
     /// budget, which the cells spend as they go: either way the cells after
     /// the first one left out are left out.
     fn insert(&mut self, insert: &InsertEntity, at: &Placement, layer: &str) {
+        // A clip cuts the block's curves at its boundary; the pieces read here
+        // would be the whole block's, so a closed outline could be told that the
+        // drawing does not show. The reference is counted, not guessed at. A
+        // clip that is switched off leaves the block whole.
+        if insert.clip.as_ref().is_some_and(|clip| clip.enabled) {
+            self.skip("INSERT_CLIPPED");
+            return;
+        }
         let mut any = false;
         for (column, row) in insert.cells() {
             any = true;
