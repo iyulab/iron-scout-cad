@@ -7,6 +7,8 @@ bumps the minor version.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-02
+
 ### Added
 
 - `NotSearchedReason::BlockReferenceEmptyGrid`: a block reference whose grid has no cell places its block nowhere.
@@ -19,8 +21,7 @@ bumps the minor version.
   the signature's `not_measured` count it under `INSERT_CLIPPED`; `hit_test` and `relate` name it in `not_searched`
   (`BlockReferenceClipped`). Each names it once, whatever the reference's grid. A clip that is switched off leaves the
   block whole and is read as before. **The same drawing gives a different answer**: a drawing with a clipped block
-  no longer has its outlines, extent or signature from that block. Needs the `uncad-model` release that adds
-  `InsertEntity::clip`.
+  no longer has its outlines, extent or signature from that block. Needs `uncad-model` 0.13.0 for `InsertEntity::clip`.
 
 ### Changed
 
@@ -31,8 +32,7 @@ bumps the minor version.
   relates what each cell draws. A reference that cannot be followed is named once however many cells it
   has, and a grid with no cell is named (`INSERT_EMPTY_GRID` in the extent's `not_measured` and the
   signature's, `BlockReferenceEmptyGrid` in `not_searched`). **The same drawing gives a different answer**:
-  one with a multiple insert had its first placement only. Needs the `uncad-model` release that adds
-  `InsertEntity::array`.
+  one with a multiple insert had its first placement only. Needs `uncad-model` 0.13.0 for `InsertEntity::array`.
 
 - `contours` (and the contour totals of the summary) now follows block references: each instance of a
   block draws its lines, circles, arcs and polylines where the reference places them -- through nested
@@ -50,8 +50,10 @@ bumps the minor version.
   reference with a grid (a multiple insert, `InsertEntity::array`) draws its block in every cell, the
   spacing turned with the reference and not scaled by it; cells on one spot are one placement, and a
   reference that cannot be followed is counted once however many cells it has (`INSERT_EMPTY_GRID` counts a
-  grid with no cell). The model states no clip and no dynamic variation, so a clipped block gives all its
-  curves. Needs the `uncad-model` release that adds `InsertEntity::array`.
+  grid with no cell). A block reference clipped to a boundary is not followed (see the entry above), and the
+  model states no dynamic variation. Needs `uncad-model` 0.13.0 for `InsertEntity::array`.
+
+- Built on `uncad-model` 0.13.0.
 
 ## [0.16.0] - 2026-11-05
 
